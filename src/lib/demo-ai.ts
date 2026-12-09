@@ -12,10 +12,10 @@ const DEADLINE_PATTERNS: RegExp[] = [
   /עד\s+(?:ל)?(?:ה)?יום\s+(?:ה)?(?:ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת|א'|ב'|ג'|ד'|ה'|ו')/,
   /עד\s+(?:ל)?(?:סוף\s+(?:ה)?(?:שבוע|חודש|יום|רבעון))/,
   /עד\s+(?:מחר|מחרתיים|הערב|היום|הבוקר|הצהריים)(?:\s+(?:בבוקר|בערב|בצהריים))?/,
-  /עד\s+(?:ה)?(?:\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?)/,
+  /עד\s+(?:ה)?(?:\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?)(?!\d|\s*(?:שקל|ש"ח|ש״ח|₪|אחוז|%))/,
   /עד\s+(?:ה)?שעה\s+\d{1,2}(?::\d{2})?/,
   /תוך\s+(?:\d+\s+(?:ימים|שעות|שבועות|דקות)|יומיים|שבועיים|שבוע|יום|שעה|שעתיים|חודש)/,
-  /(?:by|until|before)\s+[a-z0-9 ,/.-]{2,30}/i,
+  /(?:by|until|before)\s+(?:(?:the\s+)?end\s+of\s+(?:the\s+)?(?:day|week|month|quarter)|tomorrow|today|tonight|noon|eod|(?:next\s+)?(?:mon|tues|wednes|thurs|fri|satur|sun)day|next\s+(?:week|month)|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?|\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?|\d{1,2}(?::\d{2})?\s*(?:am|pm))\b/i,
 ];
 
 export function extractDeadline(text: string): string | null {
