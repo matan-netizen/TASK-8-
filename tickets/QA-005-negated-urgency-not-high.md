@@ -3,7 +3,7 @@ title: "לא ממש דחוף" לא יסומן כעדיפות גבוהה
 rule: R-07
 severity: medium
 agent_ready: yes
-status: open
+status: fixed-needs-review
 triage: approved · Ready · 2026-12-09 · owner answered: "לא ממש דחוף" = low (questions-for-owner #1)
 
 ~~שאלה לבעלים (שורה אחת):~~ נענתה: האם "לא ממש דחוף" (ושלילות דומות כמו "לא כל כך דחוף") הוא `low` או `null`?
@@ -33,3 +33,14 @@ POST /api/tasks as m1 -> status: 201
 ## Do not change
 - "דחוף" → high, "לא דחוף" → low, "עדיפות בינונית" → medium, בלי ציון → null.
 - את זיהוי המועד.
+
+## Fix report
+status: fixed-needs-review
+Root cause:   extractPriority recognised a negation of urgency only as the adjacent phrase "לא דחוף", so any word between "לא" and "דחוף" made the low check miss. The next check then matched the bare word "דחוף" anywhere and returned high, the opposite of what the manager wrote.
+Changed:      src/lib/demo-ai.ts:30, `/לא\s+דחוף|כשיש\s+זמן|...` -> `/לא\s+(?:ממש\s+|כל\s+כך\s+)?דחוף|כשיש\s+זמן|...` (the rest of the line is unchanged). Covers the words R-07 lists ("לא ממש דחוף") and the "Done when" case "לא כל כך דחוף".
+Test added:   tests/priority.test.ts: "QA-005 / R-07: a negation of urgency is low, never high" > '"לא ממש דחוף" and "לא כל כך דחוף" are low' (through createTask in the service layer, demo mode). A second test pins the unchanged cases: "דחוף" high, "לא דחוף" low, "כשיש זמן" low, "עדיפות בינונית" medium, none -> null. It failed first:
+              `AssertionError: expected 'high' to be 'low'` (tests/priority.test.ts:25, Tests 1 failed | 1 passed)
+Proof:        The "Done when" request ("להכין דוח מכירות רבעוני עד מחר, לא ממש דחוף") and "לא כל כך דחוף" both give priority "low" through createTask (the new test; qa.sh not used, per instructions). Full suite: `npx vitest run` 7 files, 50/50 passed. `npx tsx evals/run.mts`: 14/14 cases, 58/58 checks (100%). `npm run lint`: clean. `npx tsc --noEmit` (after `npx next typegen`): no errors.
+Not changed:  - The title still keeps a ", לא ממש" fragment ("להכין דוח מכירות רבעוני , לא ממש"): cleanTitle strips only the urgency word. No rule covers title cleanup of priority phrases, so it is left for the owner/a separate ticket.
+              - Other negation wordings (e.g. "לא כזה דחוף", "לא באמת דחוף") are not covered: R-07 lists only "לא דחוף", "לא ממש דחוף" and "כשיש זמן", and the ticket adds "לא כל כך דחוף". A general "any negation" detector would be a bigger change than this ticket.
+              - Deadline detection and the high/medium/null patterns are untouched. qa/business-rules.md not edited.

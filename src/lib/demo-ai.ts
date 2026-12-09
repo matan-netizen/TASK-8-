@@ -27,7 +27,7 @@ export function extractDeadline(text: string): string | null {
 }
 
 export function extractPriority(text: string): Priority | null {
-  if (/לא\s+דחוף|כשיש\s+זמן|בלי\s+לחץ|עדיפות\s+נמוכה|low priority/i.test(text)) return "low";
+  if (/לא\s+(?:ממש\s+|כל\s+כך\s+)?דחוף|כשיש\s+זמן|בלי\s+לחץ|עדיפות\s+נמוכה|low priority/i.test(text)) return "low";
   if (/דחוף|בדחיפות|בהקדם|מיידי|מייד|ASAP|קריטי|עדיפות\s+גבוהה|urgent/i.test(text)) return "high";
   if (/עדיפות\s+בינונית|medium priority/i.test(text)) return "medium";
   return null;
