@@ -86,6 +86,21 @@ describe("knowledge index", () => {
     expect(detectProject(index, "תכין הודעות")).toBeNull();
   });
 
+  it("DBG-3: detects a project only when a whole part of its name is named, not from one ordinary word", async () => {
+    const dir = path.join(root, "kb-dbg3");
+    for (const f of ["פרויקט לדוגמה - מגדל הגפן", "קמפיין חורף - מאסטוב", "אתר חדש - בית הקפה של רונית"]) {
+      mkdirSync(path.join(dir, f), { recursive: true });
+      writeFileSync(path.join(dir, f, "בריף.md"), "# בריף\nטקסט.");
+    }
+    process.env.KNOWLEDGE_DIR = dir;
+    const index = await getKnowledgeIndex();
+    const post = "תכתוב פוסט לפייסבוק על המבצע של החנות, ";
+    expect(detectProject(index, post + "לדוגמה עם תמונה של המוצר")).toBeNull();
+    expect(detectProject(index, post + "של מגדל הגפן")).toBe("פרויקט לדוגמה - מגדל הגפן");
+    expect(detectProject(index, "תזמין קפה לישיבה של מחר")).toBeNull();
+    expect(detectProject(index, "מאסטוב ביקשו עוד סטורי")).toBe("קמפיין חורף - מאסטוב");
+  });
+
   it("falls back to the committed fictional sample when no knowledge folder exists", async () => {
     process.env.KNOWLEDGE_DIR = path.join(root, "missing");
     const index = await getKnowledgeIndex();

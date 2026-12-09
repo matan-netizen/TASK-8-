@@ -296,16 +296,26 @@ export function searchKnowledge(
   return scored.slice(0, limit);
 }
 
-/** Picks the project whose name appears in the text, if exactly one matches. */
+const GENERIC_NAME_WORDS = new Set(["פרויקט", "פרוייקט", "לדוגמה", "דוגמה"]);
+
+/**
+ * Picks the project named in the text, if exactly one matches. A project is
+ * named when every meaningful word of one whole part of its folder name
+ * ("<what> - <client>") appears in the text; one shared word is not enough.
+ */
 export function detectProject(index: KnowledgeIndex, text: string): string | null {
   const tokens = new Set(tokenize(text));
   const matches = listProjects(index)
     .map((p) => p.name)
     .filter((name) => name !== GENERAL_PROJECT)
-    .filter((name) => {
-      const nameTokens = tokenize(name).filter((t) => t !== "פרויקט" && t !== "פרוייקט");
-      return nameTokens.length > 0 && nameTokens.some((t) => tokens.has(t));
-    });
+    .filter((name) =>
+      name.split(/\s+[-–—]\s+/).some((part) => {
+        const words = (part.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter(
+          (w) => tokenize(w).length > 0 && !GENERIC_NAME_WORDS.has(w),
+        );
+        return words.length > 0 && words.every((w) => tokenize(w).some((t) => tokens.has(t)));
+      }),
+    );
   return matches.length === 1 ? matches[0] : null;
 }
 

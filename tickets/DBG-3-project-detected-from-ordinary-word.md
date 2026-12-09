@@ -3,7 +3,7 @@ title: זיהוי אוטומטי של פרויקט רק כשהבקשה מזכי�
 rule: R-06 / R-14 spirit ("the AI does not invent"), F-2.3 in agile/backlog.md
 severity: high
 agent_ready: yes
-status: open
+status: fixed-needs-review
 triage: approved · Ready · 2026-12-09
 source: Debug Lab, case 3 (debug/case-3-wrong-client.md)
 
@@ -31,3 +31,14 @@ A project is detected only when the request names one whole part of the folder n
 
 ## Stop and ask
 Case N8 ("לבנות אתר חדש ללקוח" vs folder "אתר חדש - בית הקפה של רונית") may still match, because "אתר חדש" is a whole part of the name. Fixing it needs a naming convention ("<what> - <client>": only the client part counts). That is the owner's decision, not yours. Leave it failing and say so.
+
+## Fix report
+status: fixed-needs-review
+Root cause:   detectProject accepted a project when ANY single word of the folder name appeared in the request, and only "פרויקט" was ignored. So ordinary words in a folder name ("לדוגמה", "חדש", "קפה") were treated as naming the client.
+Changed:      src/lib/knowledge.ts:299-320 (detectProject). Before: `nameTokens.some((t) => tokens.has(t))` over all name words except "פרויקט"/"פרוייקט". After: the folder name is split on " - " (also – and —); a project matches only if, for at least one part, EVERY meaningful word of that part appears in the request (tokenize() handles the Hebrew prefixes ו/ה/ב/ל/מ/ש/כ). Generic words "פרויקט", "פרוייקט", "לדוגמה", "דוגמה" are dropped from parts, so a part made only of them never counts. Still "exactly one match, or null". This is candidate B from debug/checks/case3-compare-fixes.mts.
+Test added:   tests/knowledge.test.ts "DBG-3: detects a project only when a whole part of its name is named, not from one ordinary word" (builds the three eval folders; "...לדוגמה עם תמונה של המוצר" -> null, "...של מגדל הגפן" -> the project, "תזמין קפה..." -> null, "מאסטוב ביקשו..." -> מאסטוב). It failed first: `AssertionError: expected 'פרויקט לדוגמה - מגדל הגפן' to be null`
+Proof:        `npx tsx evals/project-detection.mts`: before 11 of 16, now **15 of 16**; P1-P7 all pass (P2 was failing before and now passes); only N8 fails.
+              `npx vitest run`: 5 files, 45 of 45 passed. `npx tsx evals/run.mts`: 14/14 cases, 58/58 checks (100%); evals/results/latest-demo.md restored with git checkout. `npx eslint src tests evals`: clean.
+              `npx tsc --noEmit` (after `npx next typegen`): no errors in src/ or tests/; 2 errors remain in debug/checks/case3-compare-fixes.mts (TS5097, imports ending in .ts/.mts). That file is unchanged by this fix; the errors exist on the branch before it.
+Not changed:  N8 ("לבנות אתר חדש ללקוח" still picks "אתר חדש - בית הקפה של רונית", because "אתר חדש" is a whole part of the name). Fixing it means only the client part counts (candidate C), which needs a folder naming convention. That is the owner's decision; left failing as the ticket says.
+              The manager's explicit project choice and searchKnowledge scoring: untouched. The tsc errors in debug/checks/case3-compare-fixes.mts: outside this ticket, left alone. qa/business-rules.md: untouched.
