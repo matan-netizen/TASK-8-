@@ -51,6 +51,16 @@ const lines = (s: string) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
+// Same limits as updateTaskSchema in src/lib/services.ts (U-04).
+const MAX_LINES = 20;
+const MAX_LINE = 500;
+const linesError = (label: string, s: string) => {
+  const l = lines(s);
+  if (l.length > MAX_LINES) return `${label}: עד ${MAX_LINES} שורות (יש ${l.length})`;
+  if (l.some((x) => x.length > MAX_LINE)) return `${label}: עד ${MAX_LINE} תווים בכל שורה`;
+  return null;
+};
+
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block space-y-1">
@@ -117,6 +127,11 @@ function ManagerTaskPage() {
     if (!form) return false;
     if (!form.title.trim() || !form.objective.trim() || !form.instructions.trim() || !form.deliverable.trim()) {
       setError("יש למלא כותרת, מטרה, הנחיות ותוצר");
+      return false;
+    }
+    const tooLong = linesError("שלבים", form.steps) ?? linesError("שאלות הבהרה", form.clarificationQuestions);
+    if (tooLong) {
+      setError(tooLong);
       return false;
     }
     setSaving(true);
@@ -245,16 +260,16 @@ function ManagerTaskPage() {
                     <input className={inputClass} maxLength={120} value={form.title} onChange={(e) => set("title", e.target.value)} />
                   </Field>
                   <Field label="מטרה">
-                    <textarea rows={2} className={inputClass} value={form.objective} onChange={(e) => set("objective", e.target.value)} />
+                    <textarea rows={2} maxLength={2000} className={inputClass} value={form.objective} onChange={(e) => set("objective", e.target.value)} />
                   </Field>
                   <Field label="הנחיות מפורטות">
-                    <textarea rows={4} className={inputClass} value={form.instructions} onChange={(e) => set("instructions", e.target.value)} />
+                    <textarea rows={4} maxLength={8000} className={inputClass} value={form.instructions} onChange={(e) => set("instructions", e.target.value)} />
                   </Field>
-                  <Field label="שלבים מוצעים" hint="שלב אחד בכל שורה">
+                  <Field label="שלבים מוצעים" hint="שלב אחד בכל שורה · עד 20 שורות, עד 500 תווים לשורה">
                     <textarea rows={5} className={inputClass} value={form.steps} onChange={(e) => set("steps", e.target.value)} />
                   </Field>
                   <Field label="תוצר מצופה">
-                    <textarea rows={2} className={inputClass} value={form.deliverable} onChange={(e) => set("deliverable", e.target.value)} />
+                    <textarea rows={2} maxLength={2000} className={inputClass} value={form.deliverable} onChange={(e) => set("deliverable", e.target.value)} />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="מועד יעד" hint="השאירו ריק אם אין">
@@ -282,7 +297,7 @@ function ManagerTaskPage() {
                       ))}
                     </select>
                   </Field>
-                  <Field label="שאלות הבהרה פתוחות" hint="גלוי רק למנהל · שאלה בכל שורה">
+                  <Field label="שאלות הבהרה פתוחות" hint="גלוי רק למנהל · שאלה בכל שורה · עד 20 שורות, עד 500 תווים לשורה">
                     <textarea rows={3} className={inputClass} value={form.clarificationQuestions} onChange={(e) => set("clarificationQuestions", e.target.value)} />
                   </Field>
                   <Field label="הערות פרטיות 🔒" hint="גלויות רק לך — לא יוצגו לעובד ולא יועברו לצ'אט של העובד">
