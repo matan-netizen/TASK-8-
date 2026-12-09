@@ -46,3 +46,9 @@ Test:     test 2 now also covers reports, lists, plans, emails, documents, summa
 Changed:  src/lib/demo-ai.ts:38-44, optional plural: `\breports?\b`, `\b(?:excel|spreadsheets?)\b`, `\bemails?\b`, `\bdocuments?\b`, `\bsummar(?:y|ies)\b`, `\bplans?\b`, `\blists?\b`.
 Proof:    `npx vitest run tests/deliverable.test.ts` 3/3 passed (playlist/explanation/reporter still get the question); `npx vitest run` 78/78; evals 14/14 cases, 58/58 checks; lint and tsc clean.
 Note:     "summaries" was never detected, even before the first fix ("summary" is not a substring of "summaries"), so detecting it is a small new behaviour that the review asked for, not a restored one. The other six plurals were detected before the first fix and are detected again now.
+
+## Review (person, gate 2)
+- Round 1: changes requested. The whole-word fix also dropped plurals ("reports", "lists"), which the "Do not change" section protects. Sent back to the fix agent, which added a failing test first and then the fix.
+- Correction from the agent, accepted: "summaries" was never detected even before, so detecting it is new behaviour and not a restore. I was wrong in the review, and that is recorded here.
+- Note: in JavaScript, `\b` does not see Hebrew letters as word characters, so this fix suits English only. That is exactly why the Hebrew prefixes (הדוח, למצגת) still work.
+- status after review: merged, waiting for the QA agent's re-check
