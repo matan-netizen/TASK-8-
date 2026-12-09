@@ -35,15 +35,15 @@ export function extractPriority(text: string): Priority | null {
 
 const DELIVERABLES: Array<[RegExp, string]> = [
   [/מצגת/, "מצגת"],
-  [/דו"ח|דוח|דו״ח|report/i, "דוח"],
-  [/אקסל|טבלה|גיליון|excel|spreadsheet/i, "טבלה / גיליון נתונים"],
-  [/מייל|אימייל|דוא"ל|email/i, "מייל"],
-  [/מסמך|document/i, "מסמך"],
-  [/סיכום|summary/i, "סיכום כתוב"],
-  [/תוכנית|תכנית|plan/i, "תוכנית עבודה כתובה"],
-  [/רשימה|list/i, "רשימה מסודרת"],
+  [/דו"ח|דוח|דו״ח|\breports?\b/i, "דוח"],
+  [/אקסל|טבלה|גיליון|\b(?:excel|spreadsheets?)\b/i, "טבלה / גיליון נתונים"],
+  [/מייל|אימייל|דוא"ל|\bemails?\b/i, "מייל"],
+  [/מסמך|\bdocuments?\b/i, "מסמך"],
+  [/סיכום|\bsummar(?:y|ies)\b/i, "סיכום כתוב"],
+  [/תוכנית|תכנית|\bplans?\b/i, "תוכנית עבודה כתובה"],
+  [/רשימה|\blists?\b/i, "רשימה מסודרת"],
   [/הצעת\s+מחיר/, "הצעת מחיר"],
-  [/הודעות|הודעה|פוסט|מודעה|מודעות|SMS|סמס/i, "טקסט הודעות / מודעות"],
+  [/הודעות|הודעה|פוסט|מודעה|מודעות|\bSMS\b|סמס/i, "טקסט הודעות / מודעות"],
 ];
 
 export function extractDeliverable(text: string): string | null {
