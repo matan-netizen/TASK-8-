@@ -56,6 +56,16 @@ export function toEmployeeView(task: Task): EmployeeTaskView {
 
 // ---------- validation ----------
 
+/** U-02: a body that is not an object (null, a string, an array...) gets a Hebrew sentence too. */
+const BODY_ERROR = { error: "גוף הבקשה לא תקין: יש לשלוח אובייקט עם השדות הנדרשים" };
+
+const projectName = (label: string) =>
+  z
+    .string({ error: `${label} חייב להיות טקסט` })
+    .trim()
+    .max(200, `${label} ארוך מדי (עד 200 תווים)`)
+    .nullable();
+
 export const createTaskSchema = z.object({
   description: z
     .string({ error: "יש להזין תיאור משימה" })
@@ -63,30 +73,54 @@ export const createTaskSchema = z.object({
     .min(3, "תיאור המשימה קצר מדי")
     .max(4000, "תיאור המשימה ארוך מדי (עד 4000 תווים)"),
   /** Knowledge-base project; omitted = auto-detect, null = whole base. */
-  project: z.string().trim().max(200).nullable().optional(),
-});
+  project: projectName("שם הפרויקט").optional(),
+}, BODY_ERROR);
 
 const shortText = (label: string, max = 200) =>
-  z.string().trim().min(1, `${label} הוא שדה חובה`).max(max, `${label} ארוך מדי`);
+  z.string({ error: `השדה ${label} חייב להיות טקסט` }).trim().min(1, `${label} הוא שדה חובה`).max(max, `${label} ארוך מדי`);
 
 export const updateTaskSchema = z
   .object({
     title: shortText("כותרת", 120),
     objective: shortText("מטרה", 2000),
     instructions: shortText("הנחיות", 8000),
-    steps: z.array(z.string().trim().min(1).max(500)).max(20, "יותר מדי שלבים"),
+    steps: z
+      .array(
+        z
+          .string({ error: "כל שלב חייב להיות טקסט" })
+          .trim()
+          .min(1, "יש למלא את כל השלבים או למחוק שלב ריק")
+          .max(500, "שלב ארוך מדי: כל שלב עד 500 תווים"),
+        { error: "השלבים חייבים להיות רשימה" },
+      )
+      .max(20, "יותר מדי שלבים"),
     deliverable: shortText("תוצר", 2000),
-    deadline: z.string().trim().max(100).nullable(),
-    priority: z.enum(["low", "medium", "high"]).nullable(),
-    clarificationQuestions: z.array(z.string().trim().min(1).max(500)).max(20),
-    managerNotes: z.string().max(4000, "ההערות ארוכות מדי"),
-    projectId: z.string().trim().max(200).nullable(),
-  })
+    deadline: z
+      .string({ error: "מועד היעד חייב להיות טקסט" })
+      .trim()
+      .max(100, "מועד היעד ארוך מדי (עד 100 תווים)")
+      .nullable(),
+    priority: z
+      .enum(["low", "medium", "high"], { error: "יש לבחור עדיפות: נמוכה, בינונית או גבוהה" })
+      .nullable(),
+    clarificationQuestions: z
+      .array(
+        z
+          .string({ error: "כל שאלת הבהרה חייבת להיות טקסט" })
+          .trim()
+          .min(1, "יש למלא את כל שאלות ההבהרה או למחוק שאלה ריקה")
+          .max(500, "שאלת הבהרה ארוכה מדי: כל שאלה עד 500 תווים"),
+        { error: "שאלות ההבהרה חייבות להיות רשימה" },
+      )
+      .max(20, "יותר מדי שאלות הבהרה (עד 20)"),
+    managerNotes: z.string({ error: "ההערות חייבות להיות טקסט" }).max(4000, "ההערות ארוכות מדי"),
+    projectId: projectName("הפרויקט"),
+  }, BODY_ERROR)
   .partial();
 
 export const assignSchema = z.object({
   assigneeId: z.string({ error: "יש לבחור עובד" }).min(1, "יש לבחור עובד"),
-});
+}, BODY_ERROR);
 
 export const chatSchema = z.object({
   message: z
@@ -94,7 +128,7 @@ export const chatSchema = z.object({
     .trim()
     .min(1, "יש להזין הודעה")
     .max(2000, "ההודעה ארוכה מדי (עד 2000 תווים)"),
-});
+}, BODY_ERROR);
 
 export function parse<T>(schema: z.ZodType<T>, data: unknown): T {
   const r = schema.safeParse(data);
