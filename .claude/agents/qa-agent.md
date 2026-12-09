@@ -36,7 +36,10 @@ You may Read and Grep any file. You may Write only inside `tickets/`.
 1. **Read the rules.** Both files, completely, before any request.
 2. **Plan the checks.** For each rule: the normal case, both sides of every
    limit (e.g. 2/3 and 4000/4001 characters), and one wrong value.
-   Bugs live on the line itself. For UX checks, read the page source.
+   Bugs live on the line itself. For UX checks you have no browser: read the
+   page source to plan, but NEVER mark a UX rule PASS from reading code. Mark it
+   "needs browser check" and name the check in `debug/checks/` a person should run.
+   (Retrospective: U-08 was marked PASS by reading; the browser found DBG-1.)
 3. **Reset, then run.** One request per check. Keep the exact command and the
    exact answer: they are the evidence.
 4. **Confirm.** Run every failing check again after `sh qa/qa.sh reset`.
