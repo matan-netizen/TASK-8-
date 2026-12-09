@@ -64,6 +64,11 @@ export interface ChatMessage {
   channel: ChatChannel;
   sender: "user" | "assistant";
   authorId: string | null;
+  /**
+   * Employee channel: whose conversation this is (R-15). Null on the manager
+   * channel. Missing on messages stored before it existed; see conversationOf.
+   */
+  employeeId?: string | null;
   content: string;
   source: AiSource | null;
   /** Knowledge-base documents the assistant drew on for this reply. */

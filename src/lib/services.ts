@@ -285,14 +285,32 @@ export async function completeTask(
 
 // ---------- chat ----------
 
+/**
+ * The messages of this user's own conversation on a task (R-15): the manager
+ * channel, or the employee channel of this employee only. A message stored
+ * before employeeId existed belongs to its author if it is the employee's
+ * question, and an assistant reply belongs to the author of the employee
+ * question just before it. One that cannot be attributed is shown to no one.
+ */
+function conversationOf(messages: ChatMessage[], user: User, taskId: string): ChatMessage[] {
+  const channel: ChatChannel = user.role;
+  let lastAuthor: string | null = null;
+  return messages
+    .filter((m) => {
+      if (m.taskId !== taskId || m.channel !== channel) return false;
+      if (channel === "manager") return true;
+      if (m.sender === "user") lastAuthor = m.authorId;
+      const owner = m.employeeId !== undefined ? m.employeeId : lastAuthor;
+      return owner === user.id;
+    })
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
 export async function listMessages(user: User | null, taskId: string): Promise<ChatMessage[]> {
   if (!user) throw new AppError(401, "יש להתחבר כדי להמשיך");
-  const channel: ChatChannel = user.role;
   return read((db) => {
     findForUser(db.tasks, user, taskId);
-    return db.messages
-      .filter((m) => m.taskId === taskId && m.channel === channel)
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    return conversationOf(db.messages, user, taskId);
   });
 }
 
@@ -307,9 +325,7 @@ export async function sendMessage(
 
   const { task, history } = await read((db) => ({
     task: findForUser(db.tasks, user, taskId),
-    history: db.messages
-      .filter((m) => m.taskId === taskId && m.channel === channel)
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+    history: conversationOf(db.messages, user, taskId),
   }));
 
   requireAiBudget(user);
@@ -322,6 +338,7 @@ export async function sendMessage(
     channel,
     sender: "user",
     authorId: user.id,
+    employeeId: channel === "employee" ? user.id : null,
     content: message,
     source: null,
     createdAt: now(),
@@ -346,6 +363,7 @@ export async function sendMessage(
     channel,
     sender: "assistant",
     authorId: null,
+    employeeId: channel === "employee" ? user.id : null,
     content: ai.value,
     source: ai.source,
     sources: ai.usedKnowledge === false ? [] : toSources(hits),

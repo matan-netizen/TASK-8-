@@ -3,7 +3,7 @@ title: להפריד את שיחת הצ'אט לפי עובד, כך שעובד ח�
 rule: R-15
 severity: critical
 agent_ready: yes
-status: open
+status: fixed-needs-review
 triage: approved · Ready · 2026-12-09 · decision: the old chat is kept, hidden from the new employee, visible again if the task returns (questions-for-owner #7)
 
 ## What should happen
@@ -40,3 +40,19 @@ GET /api/tasks/ed7f91b6-59eb-4374-b22e-5bcf930b1a59/chat as e2 -> status: 200
 - את ההפרדה הקיימת בין שיחת המנהל לשיחת העובד.
 - את ה-404 שהעובד הקודם מקבל אחרי שיוך מחדש.
 - את ההודעות הקיימות של המנהל.
+
+## Fix report
+status: fixed-needs-review
+Root cause:   A chat message recorded only its channel (manager/employee), not which employee's conversation it belonged to, so every employee who held the task read the same employee channel. The same filter also built the AI history, so the new employee's assistant was also given the previous employee's conversation.
+Changed:      src/lib/types.ts:67-71, ChatMessage has no owner -> optional `employeeId` (the employee whose conversation it is; null on the manager channel).
+              src/lib/services.ts:288-307, new `conversationOf()`: the manager channel as before; the employee channel only where the owner is the current user.
+              src/lib/services.ts:313 (listMessages) and :328 (sendMessage history), filter `taskId && channel` -> `conversationOf(...)`.
+              src/lib/services.ts:341 and :366, new user message and assistant reply -> also store `employeeId` (user.id on the employee channel, null for the manager).
+Old data:     Nothing in data/db.json is deleted or rewritten, and no migration runs. An employee-channel message without `employeeId` is attributed when it is read: the employee's own message belongs to its `authorId`; an assistant reply belongs to the author of the nearest earlier employee message on the same task (that is the question it answered; sendMessage always stores the question before the reply). A legacy reply with no earlier question cannot be attributed and is shown to no one. It stays in the file. So old conversations stay with the employee who wrote them, which is what R-13 says.
+Test added:   tests/workflow.test.ts "QA-002 / R-13 / R-15: each employee has a separate chat; the old one is kept and returns with the task", and "QA-002: employee messages stored before the fix stay with the employee who wrote them" (it removes employeeId from a stored db.json). Both failed first:
+              FAIL ... > QA-002 / R-13 / R-15 ... AssertionError: expected [ { …(8) }, { …(9) } ] to deeply equal []  (e2 after reassignment)
+              FAIL ... > QA-002: employee messages stored before the fix ... AssertionError: expected [ { …(8) }, { …(9) } ] to deeply equal []  (e2 after reassignment, legacy data)
+Proof:        Done when, reproduced in the service layer instead of qa.sh (another agent may use its port): e1 sends "שלום", task reassigned to e2, listMessages(e2) -> [] ; e2 sends a message; task returns to e1 -> e1 sees exactly its own 2 messages, starting "שלום", and not e2's; e1 gets 404 while the task is with e2; the manager still sees its own 2 messages.
+              npx vitest run -> Test Files 5 passed (5), Tests 43 passed (43). npm run eval -> 14/14 cases, 58/58 checks (100%). npx eslint src tests -> clean. npx tsc --noEmit -> exit 0 (after npx next typegen).
+              Not run: sh qa/qa.sh against the live server (per instructions, its port may be in use). The reviewer can run the "Done when" commands there.
+Not changed:  The manager/employee separation and the previous employee's 404 (findForUser, untouched). The manager's messages. The UI (ChatPanel reads the same API, which now just returns fewer messages). store.ts readDb: I did not add a migration there, because writing inferred owners back into db.json would be a rewrite of old data. Existing tests: unchanged. evals/results/latest-demo.md, rewritten by `npm run eval`, was restored and is not part of this change.
