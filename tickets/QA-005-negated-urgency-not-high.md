@@ -44,3 +44,9 @@ Proof:        The "Done when" request ("להכין דוח מכירות רבעו�
 Not changed:  - The title still keeps a ", לא ממש" fragment ("להכין דוח מכירות רבעוני , לא ממש"): cleanTitle strips only the urgency word. No rule covers title cleanup of priority phrases, so it is left for the owner/a separate ticket.
               - Other negation wordings (e.g. "לא כזה דחוף", "לא באמת דחוף") are not covered: R-07 lists only "לא דחוף", "לא ממש דחוף" and "כשיש זמן", and the ticket adds "לא כל כך דחוף". A general "any negation" detector would be a bigger change than this ticket.
               - Deadline detection and the high/medium/null patterns are untouched. qa/business-rules.md not edited.
+
+## Review (person, gate 2)
+- Read the diff: one regex in `extractPriority` plus a test that pins all the other priorities. It is the smallest change, and the test failed first.
+- I agree with the agent's "Not changed" section. "לא כזה דחוף" is outside R-07 as written. It is a question for the owner (should every negation count as low?), not a reason to widen the fix on my own.
+- The leftover title fragment ", לא ממש" is real but has no rule. Left in the backlog as an observation.
+- status after review: merged, waiting for the QA agent's re-check
