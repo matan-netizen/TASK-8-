@@ -3,7 +3,7 @@ title: לזהות תוצר רק לפי מילה שלמה, כדי שתוצר של
 rule: R-08
 severity: medium
 agent_ready: yes
-status: open
+status: fixed-needs-review
 triage: approved · Ready · 2026-12-09
 
 ## What should happen
@@ -31,3 +31,11 @@ POST /api/tasks as m1 -> status: 201
 ## Do not change
 - זיהוי תוצר כשהוא נכתב ("דוח", "מצגת", "טבלה", "מייל" וכו').
 - את שאלות ההבהרה על מועד ועל תיאור קצר.
+
+## Fix report
+status: fixed-needs-review
+Root cause:   The demo-mode deliverable patterns tested each keyword as a bare substring, so an English keyword inside a longer word ("list" in "playlist", "plan" in "explanation", "report" in "reporter") counted as a stated deliverable. The deliverable then looked known, so the R-08 clarification question was never added.
+Changed:      src/lib/demo-ai.ts:38-46, only the Latin keywords got word boundaries: `report` -> `\breport\b`, `excel|spreadsheet` -> `\b(?:excel|spreadsheet)\b`, `email` -> `\bemail\b`, `document` -> `\bdocument\b`, `summary` -> `\bsummary\b`, `plan` -> `\bplan\b`, `list` -> `\blist\b`, `SMS` -> `\bSMS\b`. Hebrew alternatives untouched (JS `\b` does not treat Hebrew letters as word characters, so they stay substring matches and prefixes ה/ל/ב/ו still work).
+Test added:   tests/deliverable.test.ts, "QA-006 / R-08: a deliverable keyword counts only as a whole word" (3 tests, through createTask in demo mode). It failed first: `AssertionError: expected 'רשימה מסודרת, בהתאם לבקשת המנהל' to match /^לא צוין תוצר מוגדר/` (Tests 1 failed | 2 passed).
+Proof:        `npx vitest run tests/deliverable.test.ts` -> 3 passed. "לבדוק עם הספק את ה-playlist של האירוע עד יום שני" now gives deliverable "לא צוין תוצר מוגדר..." and the question "מה התוצר המצופה בסיום המשימה (למשל דוח, מצגת, מייל)?"; same for ה-explanation and ה-reporter. Still detected: list/report/email/plan as words, "דוח", "הדוח", "למצגת", "בטבלה", "ולשלוח מייל". Deadline and short-description questions unchanged. Full suite: `npx vitest run` 78/78 passed; `npx tsx evals/run.mts` 14/14 cases, 58/58 checks (100%); `npm run lint` clean; `npx tsc --noEmit` clean (after `npx next typegen`). The "Done when" qa.sh call was not run by the fix agent (instructed not to run qa/qa.sh); the test sends the same description through createTask. The reviewer should run it.
+Not changed:  qa/business-rules.md, other tickets, evals/results (restored after the eval run). Hebrew keywords stay substring matches: a prefix-aware Hebrew whole-word pattern is a bigger change the ticket does not ask for. Side effect to note: English plurals ("reports", "lists") no longer match; the ticket asks for whole words and no test or eval used them. extractDeadline, extractPriority and the clarification texts not touched.
