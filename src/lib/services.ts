@@ -165,7 +165,7 @@ export async function createTask(
   const projectId =
     project === undefined ? (index ? detectProject(index, description) : null) : validProject(index, project);
   const hits = index ? searchKnowledge(index, description, { project: projectId, limit: 5 }) : [];
-  const analysis = await analyzeTask(description, hits);
+  const analysis = await analyzeTask(description, hits, projectId);
   const t = now();
   const task: Task = {
     id: randomUUID(),
@@ -339,7 +339,7 @@ export async function sendMessage(
       hits = searchKnowledge(index, `${message} ${task.title}`, { project: task.projectId, limit: 4 });
     }
   }
-  const ai = await chatReply(channel, context, history, message, hits);
+  const ai = await chatReply(channel, context, history, message, hits, task.projectId);
   const reply: ChatMessage = {
     id: randomUUID(),
     taskId,

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { AiSource, ChatChannel, ChatMessage, Priority, Task, TaskDraft } from "./types";
 import { demoAnalyze, demoChat } from "./demo-ai";
 import { formatForPrompt, type KnowledgeHit } from "./knowledge";
+import { traceAi } from "./trace";
 
 /**
  * AI layer. Uses the Anthropic API when ANTHROPIC_API_KEY is set (server-side
@@ -93,12 +94,23 @@ const TASK_TOOL = {
   },
 };
 
+/** Which knowledge documents went into a prompt (for the trace). */
+const traceKnowledge = (hits: KnowledgeHit[]) =>
+  hits.map((h) => ({ docId: h.docId, title: h.title, project: h.project, chars: h.excerpt.length }));
+
 export async function analyzeTask(
   raw: string,
   knowledge: KnowledgeHit[] = [],
+  projectId: string | null = null,
 ): Promise<AiResult<TaskDraft>> {
-  if (aiMode() === "demo") return { value: demoAnalyze(raw, knowledge), source: "demo" };
   const kb = knowledge.length ? `\n\n<knowledge>\n${formatForPrompt(knowledge)}\n</knowledge>` : "";
+  const messages = [{ role: "user" as const, content: `בקשת המנהל:\n"""${raw}"""${kb}` }];
+  const trace = { kind: "analyze" as const, projectId, knowledge: traceKnowledge(knowledge), system: ANALYZE_SYSTEM, messages };
+  if (aiMode() === "demo") {
+    const value = demoAnalyze(raw, knowledge);
+    await traceAi({ ...trace, source: "demo", output: value });
+    return { value, source: "demo" };
+  }
   try {
     const res = await client().messages.create({
       model: model(),
@@ -106,10 +118,11 @@ export async function analyzeTask(
       system: ANALYZE_SYSTEM,
       tools: [TASK_TOOL],
       tool_choice: { type: "tool", name: TASK_TOOL.name },
-      messages: [{ role: "user", content: `בקשת המנהל:\n"""${raw}"""${kb}` }],
+      messages,
     });
     const block = res.content.find((b) => b.type === "tool_use");
     if (!block || block.type !== "tool_use") throw new Error("no tool output");
+    await traceAi({ ...trace, source: "anthropic", model: model(), output: block.input });
     const parsed = draftSchema.parse(block.input);
     return {
       value: { ...parsed, deadline: parsed.deadline || null, priority: parsed.priority as Priority | null },
@@ -117,8 +130,10 @@ export async function analyzeTask(
     };
   } catch (err) {
     console.error("[ai] analyzeTask failed, using demo fallback:", err);
+    const value = demoAnalyze(raw, knowledge);
+    await traceAi({ ...trace, source: "demo", model: model(), output: value, error: String(err) });
     return {
-      value: demoAnalyze(raw, knowledge),
+      value,
       source: "demo",
       warning: "לא ניתן היה להתחבר למודל השפה — הניתוח בוצע במצב הדגמה.",
     };
@@ -192,31 +207,37 @@ export async function chatReply(
   history: ChatMessage[],
   message: string,
   knowledge: KnowledgeHit[] = [],
+  projectId: string | null = null,
 ): Promise<AiResult<string>> {
+  const system = chatSystem(task, channel, knowledge);
+  const messages = toApiMessages(history, message);
+  const trace = { kind: "chat" as const, channel, projectId, knowledge: traceKnowledge(knowledge), system, messages };
   if (aiMode() === "demo") {
     const demo = demoChat(channel, task, message, knowledge);
+    await traceAi({ ...trace, source: "demo", output: demo.text });
     return { value: demo.text, source: "demo", usedKnowledge: demo.usedKnowledge };
   }
   try {
     const res = await client().messages.create({
       model: model(),
       max_tokens: 1200,
-      system: chatSystem(task, channel, knowledge),
-      messages: toApiMessages(history, message),
+      system,
+      messages,
     });
     const text = res.content
       .map((b) => (b.type === "text" ? b.text : ""))
       .join("")
       .trim();
+    await traceAi({ ...trace, source: "anthropic", model: model(), output: text });
     if (!text) throw new Error("empty response");
     return { value: text, source: "anthropic" };
   } catch (err) {
     console.error("[ai] chatReply failed, using demo fallback:", err);
+    const demo = demoChat(channel, task, message, knowledge);
+    await traceAi({ ...trace, source: "demo", model: model(), output: demo.text, error: String(err) });
     return {
-      ...(() => {
-        const demo = demoChat(channel, task, message, knowledge);
-        return { value: demo.text, usedKnowledge: demo.usedKnowledge };
-      })(),
+      value: demo.text,
+      usedKnowledge: demo.usedKnowledge,
       source: "demo",
       warning: "לא ניתן היה להתחבר למודל השפה — התשובה נוצרה במצב הדגמה.",
     };
