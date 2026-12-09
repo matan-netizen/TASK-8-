@@ -1,0 +1,34 @@
+# Final browser checks: merged build 8fc9614 (BUILD_ID Ws_l1_utXCCO9Vv-Mi-I-), port 3020, fresh DATA_DIR, 2026-12-09T16:49:33Z
+# Server log confirms a fresh start: Ready in 119ms
+== DBG-1 run 1
+PASS: the unsaved edits are still on screen
+== DBG-1 run 2
+PASS: the unsaved edits are still on screen
+== DBG-1 run 3
+PASS: the unsaved edits are still on screen
+== DBG-1 run 4
+PASS: the unsaved edits are still on screen
+== DBG-1 run 5
+PASS: the unsaved edits are still on screen
+== DBG-1 SKIP_COMPLETE=1
+PASS: the unsaved edits are still on screen
+== case1-completed-open-task
+PASS: the open task shows as completed and locked
+== case1-toast-to-other-task
+PASS: task B shows its own values
+== qa009-task-form-limits
+ok   objective: cannot hold more than 2000 (length after fill = 2000)
+ok   instructions: cannot hold more than 8000 (length after fill = 8000)
+ok   deliverable: cannot hold more than 2000 (length after fill = 2000)
+ok   page shows the 20-line / 500-char limit (fieldset text mentions 20 and 500)
+ok   steps: 21 lines: not sent (PATCH requests = 0)
+ok   steps: 21 lines: Hebrew message (alert = "שלבים: עד 20 שורות (יש 21) | ")
+ok   steps: line of 501: not sent (PATCH requests = 0)
+ok   steps: line of 501: Hebrew message (alert = "שלבים: עד 500 תווים בכל שורה | ")
+ok   questions: 21 lines: not sent (PATCH requests = 0)
+ok   questions: 21 lines: Hebrew message (alert = "שאלות הבהרה: עד 20 שורות (יש 21) | ")
+ok   questions: line of 501: not sent (PATCH requests = 0)
+ok   questions: line of 501: Hebrew message (alert = "שאלות הבהרה: עד 500 תווים בכל שורה | ")
+PASS: the form enforces the server limits
+== DBG-3 detection eval
+15 of 16 passed
