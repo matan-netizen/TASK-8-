@@ -57,3 +57,8 @@ Not changed:  - Existing Hebrew messages kept word for word (the ticket says so)
               - `POST /api/notifications/read` (`{"ids":"x"}` -> "Invalid input: expected array, received string"), `/api/session` loginSchema and `knowledgeSearchSchema` still have English defaults: not task routes, outside this ticket's "Done when"; they need their own ticket.
               - The page (`src/app/manager/tasks/[id]/page.tsx` shows the server message as is) and the form's missing length limit (QA-009): separate ticket.
               - `src/lib/ai.ts` draftSchema: validates AI output internally, never shown to the user.
+
+## Review (person, gate 2)
+- Read the diff: only messages changed, and every limit is the same as before. The test covers 25 inputs through all four services and failed first (24 of 25).
+- Agreed: the three other schemas (notifications/read, session login, knowledge search) are outside this ticket. They are recorded as a finding, not fixed here.
+- status after review: merged, waiting for the QA agent's re-check

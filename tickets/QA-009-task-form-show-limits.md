@@ -70,3 +70,8 @@ Not changed:  - src/lib/services.ts (server limits and messages): the ticket say
               - The numbers are not imported from services.ts: that is a server module and this is a "use client" page. A shared constants module would be a bigger change than this ticket needs.
               - The required-field check and the trimming in save(): unchanged.
               - npm run eval was not run (no AI or eval code was touched).
+
+## Review (person, gate 2)
+- Read the diff: maxLength on three fields plus a check before saving for lines. Ran the Playwright check myself on a clean build (port 3020, 0 tasks at start): 13/13 PASS. Case 1 (DBG-1) also still passes.
+- Known risk, accepted: the numbers 20 and 500 are copied from `services.ts` into the page. If one changes and the other doesn't, the form and the server disagree again. The comment in the page points to the source. Sharing them would be a separate ticket.
+- status after review: merged, waiting for the QA agent's re-check
