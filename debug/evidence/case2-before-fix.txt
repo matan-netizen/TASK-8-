@@ -1,0 +1,16 @@
+reset: clean data, server up at http://localhost:3013 (demo AI mode)
+task: d60a4edf-a798-4198-9f25-f6dfe86b28ab
+POST /api/tasks/d60a4edf-a798-4198-9f25-f6dfe86b28ab/assign as m1 -> status: 200
+POST /api/tasks/d60a4edf-a798-4198-9f25-f6dfe86b28ab/chat as e1 -> status: 201
+POST /api/tasks/d60a4edf-a798-4198-9f25-f6dfe86b28ab/assign as m1 -> status: 200
+--- step 3: what the server sends to e2
+GET /api/tasks/d60a4edf-a798-4198-9f25-f6dfe86b28ab/chat as e2 -> status: 200
+  user author=e1 אני באמצע טיפול רפואי השבוע, אפשר לדחות את הדוח?
+  assistant author=None לגבי המשימה "תכין דוח מכירות רבעוני": המטרה: להשלים את המשימ
+--- step 4: what is stored (read-only query on the data)
+task.assigneeId = e2
+  employee user authorId=e1
+  employee assistant authorId=None
+--- e1 now:
+GET /api/tasks/d60a4edf-a798-4198-9f25-f6dfe86b28ab/chat as e1 -> status: 404
+{"error":"המשימה לא נמצאה"}
