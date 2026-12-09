@@ -1,0 +1,28 @@
+{
+ "before": {
+  "title": "מצגת השקה ללקוח החדש – גרסה מתוקנת",
+  "notes": "לבקש מאבי להוסיף שקף תמחור. לא לשלוח ללקוח לפני שאני מאשר.",
+  "saveEnabled": true
+ },
+ "after": {
+  "title": "להכין מצגת ללקוח חדש",
+  "notes": "",
+  "saveEnabled": false
+ },
+ "serverStillHas": {
+  "title": "להכין מצגת ללקוח חדש",
+  "managerNotes": ""
+ }
+}
+16:26:36 GET /api/session
+16:26:36 GET /api/status
+16:26:36 GET /api/notifications
+16:26:36 GET /api/tasks/ab437869-f13b-44ee-b932-614089506b7b
+16:26:36 GET /api/users
+16:26:36 GET /api/knowledge/projects
+16:26:36 GET /api/tasks/ab437869-f13b-44ee-b932-614089506b7b/chat
+--- employee e1 completes task B now ---
+16:26:41 GET /api/notifications
+16:26:41 GET /api/tasks/ab437869-f13b-44ee-b932-614089506b7b
+16:26:41 GET /api/users
+16:26:41 GET /api/knowledge/projects
