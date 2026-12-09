@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import path from "path";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
@@ -159,6 +159,45 @@ describe("chat", () => {
     const r = await sendMessage(employee, task.id, { message: "מתי הדדליין?" });
     expect(r.reply.content).toContain("לא צוין");
     expect(r.reply.content).toContain("למנהל");
+  });
+
+  it("QA-002 / R-13 / R-15: each employee has a separate chat; the old one is kept and returns with the task", async () => {
+    const task = await assignedTask(); // assigned to e1
+    await sendMessage(manager, task.id, { message: "מה חסר במשימה?" });
+    await sendMessage(employee, task.id, { message: "שלום" });
+    expect(await listMessages(employee, task.id)).toHaveLength(2);
+
+    await assignTask(manager, task.id, { assigneeId: "e2" });
+    await expect(listMessages(employee, task.id)).rejects.toMatchObject({ status: 404 });
+    expect(await listMessages(other, task.id)).toEqual([]);
+
+    await sendMessage(other, task.id, { message: "מה המטרה?" });
+    const e2Msgs = await listMessages(other, task.id);
+    expect(e2Msgs).toHaveLength(2);
+    expect(JSON.stringify(e2Msgs)).not.toContain("שלום");
+
+    await assignTask(manager, task.id, { assigneeId: "e1" });
+    const e1Msgs = await listMessages(employee, task.id);
+    expect(e1Msgs.map((m) => m.content)[0]).toBe("שלום");
+    expect(e1Msgs).toHaveLength(2);
+    expect(JSON.stringify(e1Msgs)).not.toContain("מה המטרה?");
+    expect(await listMessages(manager, task.id)).toHaveLength(2);
+  });
+
+  it("QA-002: employee messages stored before the fix stay with the employee who wrote them", async () => {
+    const task = await assignedTask(); // assigned to e1
+    await sendMessage(employee, task.id, { message: "שלום" });
+    // Simulate a db.json written before messages carried employeeId.
+    const file = path.join(process.env.DATA_DIR!, "db.json");
+    const db = JSON.parse(readFileSync(file, "utf8"));
+    for (const m of db.messages) delete m.employeeId;
+    writeFileSync(file, JSON.stringify(db));
+
+    expect(await listMessages(employee, task.id)).toHaveLength(2);
+    await assignTask(manager, task.id, { assigneeId: "e2" });
+    expect(await listMessages(other, task.id)).toEqual([]);
+    await assignTask(manager, task.id, { assigneeId: "e1" });
+    expect(await listMessages(employee, task.id)).toHaveLength(2);
   });
 
   it("validates chat messages", async () => {
