@@ -9,8 +9,8 @@
  *    convention for Drive folders: the owner's decision.
  */
 import { mkdirSync, mkdtempSync, writeFileSync } from "fs"; import { tmpdir } from "os"; import path from "path";
-import { getKnowledgeIndex, listProjects, tokenize, GENERAL_PROJECT } from "../../src/lib/knowledge.ts";
-import { PROJECT_CASES } from "../../evals/project-detection.mts";
+import { getKnowledgeIndex, listProjects, tokenize, GENERAL_PROJECT } from "../../src/lib/knowledge";
+import { PROJECT_CASES } from "../../evals/project-detection.mjs";
 const FOLDERS = ["פרויקט לדוגמה - מגדל הגפן", "קמפיין חורף - מאסטוב", "אתר חדש - בית הקפה של רונית"];
 const dir = mkdtempSync(path.join(tmpdir(), "kb-v-")); for (const f of FOLDERS) { mkdirSync(path.join(dir, f)); writeFileSync(path.join(dir, f, "b.md"), "x y z"); }
 process.env.KNOWLEDGE_DIR = dir; const idx = await getKnowledgeIndex();
