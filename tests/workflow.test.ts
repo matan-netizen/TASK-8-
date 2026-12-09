@@ -93,6 +93,17 @@ describe("assignment and visibility", () => {
     expect(JSON.stringify(view)).not.toContain("תקופת ניסיון");
   });
 
+  it("QA-001 (R-14): the manager's raw request is not quoted in employee fields or chat", async () => {
+    const raw = "להכין מצגת על מגדל הגפן למשקיעים עד יום חמישי";
+    const task = await assignedTask(raw);
+    const view = await getTask(employee, task.id);
+    expect(JSON.stringify(view)).not.toContain(raw);
+    expect(JSON.stringify(view)).not.toContain("המנהל ביקש:");
+    const { reply } = await sendMessage(employee, task.id, { message: "ספר לי על הלקוח מגדל הגפן" });
+    expect(reply.content).not.toContain(raw);
+    expect(((await getTask(manager, task.id)) as { rawDescription: string }).rawDescription).toBe(raw);
+  });
+
   it("rejects assignment to a non-employee", async () => {
     const { task } = await createTask(manager, { description: "משימה לבדיקה כלשהי" });
     await expect(assignTask(manager, task.id, { assigneeId: "m1" })).rejects.toMatchObject({

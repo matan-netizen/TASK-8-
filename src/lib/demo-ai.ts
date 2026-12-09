@@ -99,7 +99,6 @@ export function demoAnalyze(raw: string, knowledge: KnowledgeHit[] = []): TaskDr
     title,
     objective: `להשלים את המשימה: ${title}`,
     instructions:
-      `המנהל ביקש: "${text}".\n` +
       "יש לבצע את המשימה בהתאם לתיאור, לתעד את מה שבוצע, ולפנות למנהל בכל שאלה לגבי פרטים שלא צוינו." +
       (docTitles.length ? `\nחומרי רקע רלוונטיים במאגר המידע: ${docTitles.join(", ")}.` : ""),
     steps,
