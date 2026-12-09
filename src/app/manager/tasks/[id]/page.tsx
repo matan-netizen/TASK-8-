@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { Priority, Task, User } from "@/lib/types";
 import { api, formatDate, useSession } from "@/lib/client";
 import {
@@ -75,6 +75,11 @@ function ManagerTaskPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
+  // load() also runs when a notification arrives: it must not wipe unsaved typing (U-08).
+  const dirtyRef = useRef(false);
+  useEffect(() => {
+    dirtyRef.current = dirty;
+  }, [dirty]);
   const [projects, setProjects] = useState<{ name: string; docs: number }[]>([]);
 
   const load = useCallback(async () => {
@@ -84,8 +89,7 @@ function ManagerTaskPage() {
         api<{ users: User[] }>("/api/users"),
       ]);
       setTask(t.task);
-      setForm(toForm(t.task));
-      setDirty(false);
+      if (!dirtyRef.current) setForm(toForm(t.task));
       setAssignee(t.task.assigneeId ?? "");
       setEmployees(u.users.filter((x) => x.role === "employee"));
       setLoadError(null);
