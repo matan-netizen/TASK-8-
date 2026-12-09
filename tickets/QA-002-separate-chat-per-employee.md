@@ -56,3 +56,9 @@ Proof:        Done when, reproduced in the service layer instead of qa.sh (anoth
               npx vitest run -> Test Files 5 passed (5), Tests 43 passed (43). npm run eval -> 14/14 cases, 58/58 checks (100%). npx eslint src tests -> clean. npx tsc --noEmit -> exit 0 (after npx next typegen).
               Not run: sh qa/qa.sh against the live server (per instructions, its port may be in use). The reviewer can run the "Done when" commands there.
 Not changed:  The manager/employee separation and the previous employee's 404 (findForUser, untouched). The manager's messages. The UI (ChatPanel reads the same API, which now just returns fewer messages). store.ts readDb: I did not add a migration there, because writing inferred owners back into db.json would be a rewrite of old data. Existing tests: unchanged. evals/results/latest-demo.md, rewritten by `npm run eval`, was restored and is not part of this change.
+
+
+## Review (person)
+reviewer: Claude for the owner · merged into task13-agile-qa-debug (10ce179)
+Read types.ts and services.ts. Checked the subtle part: conversationOf walks messages in stored order (append-only, chronological), so an old reply is matched to the question just before it. No data is rewritten. The second leak the agent found (the AI history of the new employee) is the more important half of the fix. This is exactly the 'tempting wrong fix' of debug case 2 avoided.
+status after review: merged, waiting for the QA agent's re-check

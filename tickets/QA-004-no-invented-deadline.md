@@ -56,3 +56,9 @@ Not changed:  - Deadline without "עד" ("ביום חמישי"): that is QA-012,
               - English deadlines are now saved as the time phrase only ("by Friday at 5pm" -> "by Friday"); before, up to 30 trailing characters were captured. Reviewer may want to decide if that tail matters. Hebrew patterns keep their exact-as-written behaviour.
               - The title for the price case is still cut at the decimal point ("...עד 10") because cleanTitle splits on "."; separate behaviour, not R-06, left alone.
               - Priority and deliverable detection untouched. qa/business-rules.md untouched. No existing test or eval changed.
+
+
+## Review (person)
+reviewer: Claude for the owner · merged into task13-agile-qa-debug (see merge 'QA-004')
+Read both regexes. Accepted with one known limitation, written here on purpose: an English deadline is saved without its tail ('by Friday at 5pm' -> 'by Friday'). That deviates slightly from 'exactly as written' (R-06), but an invented deadline is worse than a short one. Hebrew deadlines are unchanged. Not a new ticket unless the owner asks.
+status after review: merged, waiting for the QA agent's re-check

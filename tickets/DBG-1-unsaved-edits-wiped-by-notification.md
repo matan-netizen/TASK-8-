@@ -63,3 +63,9 @@ Not changed:  - `NotificationsBell`, `ManagerNav`, the polling, the toast, the t
               - `load` still calls `setAssignee(...)` on every notification, so an assignee picked in the dropdown but not yet assigned is reset. It is a selection, not typing, and the ticket is about the form; left for a separate ticket if wanted.
               - If THIS task is completed while the manager has unsaved edits, the page now shows "בוצע!" and locks the fieldset (Save and Assign are hidden), with the typed text still visible but not saveable. No new lock flow or warning was added (ticket: "Stop and ask"); the server's 409 is unchanged and cannot be reached from the locked page.
               - qa/business-rules.md and qa/ux-checklist.md not touched; no existing test changed.
+
+
+## Review (person)
+reviewer: Claude for the owner · merged into task13-agile-qa-debug (c705328)
+Read the page diff. Reviewer worry: with unsaved edits on task A, following the toast to task B could keep A's typing on B's form, and Save would write it into B. Wrote debug/checks/case1-toast-to-other-task.cjs to test that: PASS (Next.js remounts the page for a new id). Re-ran case1-unsaved-edits 3/3 PASS and case1-completed-open-task PASS on a fresh build.
+status after review: merged, waiting for the QA agent's re-check

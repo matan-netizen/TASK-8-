@@ -57,3 +57,9 @@ Not changed:  - The filtering of `rawDescription`, `managerNotes` and `clarifica
               - src/lib/ai.ts `taskContext`: the real-model chat context adds `rawDescription` only on the manager channel. In real-AI mode the model writes `instructions` itself. I did not review or change that prompt for this ticket, so a model could still copy the request into `instructions`. If that matters, it is a separate ticket (prompt plus an eval).
               - Title and objective: in demo mode both come from the manager's text: its first sentence, with deadline and urgency words removed. Here the title is "להכין מצגת על מגדל הגפן למשקיעים", which is not the full request. For a short request with no deadline, though, the title can be the whole raw text. R-14 allows reworded employee fields, and this ticket says not to change the title or objective, so I left them. Question for the owner: does that case count as a quote?
               - Evals: no eval check depended on the quoted request, and all still pass. The eval run changed only the date in evals/results/latest-demo.md. I reverted that file because it is not part of this fix.
+
+
+## Review (person)
+reviewer: Claude for the owner · merged into task13-agile-qa-debug (9814240)
+Read the 1-line change and the test. Agreed with 'Not changed': real-model mode is a separate ticket, filed as QA-014 (Backlog). The title can still equal a short request: allowed by the clarified R-14 (restating is fine, quoting the request as such is not).
+status after review: merged, waiting for the QA agent's re-check

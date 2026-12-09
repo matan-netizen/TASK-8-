@@ -42,3 +42,9 @@ Proof:        `npx tsx evals/project-detection.mts`: before 11 of 16, now **15 o
               `npx tsc --noEmit` (after `npx next typegen`): no errors in src/ or tests/; 2 errors remain in debug/checks/case3-compare-fixes.mts (TS5097, imports ending in .ts/.mts). That file is unchanged by this fix; the errors exist on the branch before it.
 Not changed:  N8 ("לבנות אתר חדש ללקוח" still picks "אתר חדש - בית הקפה של רונית", because "אתר חדש" is a whole part of the name). Fixing it means only the client part counts (candidate C), which needs a folder naming convention. That is the owner's decision; left failing as the ticket says.
               The manager's explicit project choice and searchKnowledge scoring: untouched. The tsc errors in debug/checks/case3-compare-fixes.mts: outside this ticket, left alone. qa/business-rules.md: untouched.
+
+
+## Review (person)
+reviewer: Claude for the owner · merged into task13-agile-qa-debug (see merge 'DBG-3')
+Read the 10 lines. Same rule as candidate B in debug/checks/case3-compare-fixes.mts. Eval 15/16 confirmed on the merged branch. N8 stays failing until the owner answers questions-for-owner #12.
+status after review: merged, waiting for the QA agent's re-check
