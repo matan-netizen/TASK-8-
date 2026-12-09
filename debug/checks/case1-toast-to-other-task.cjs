@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- a plain Node script run with `node`, not part of the app */
 /**
  * Debug Lab, case 1, reviewer check for DBG-1: with unsaved edits on task A,
  * the manager follows the "בוצע!" toast to task B. The page must show task B's

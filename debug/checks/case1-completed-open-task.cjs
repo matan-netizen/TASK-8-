@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- a plain Node script run with `node`, not part of the app */
 /**
  * Debug Lab, case 1, the other side (DBG-1 "Done when", third bullet).
  *
