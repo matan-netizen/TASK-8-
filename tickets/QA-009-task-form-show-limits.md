@@ -3,7 +3,7 @@ title: להגביל בטופס עריכת המשימה את אורך המטרה,
 rule: U-04
 severity: medium
 agent_ready: yes
-status: fixed-needs-review
+status: closed (done)
 triage: approved · Ready · 2026-12-09
 
 ## What should happen
@@ -75,3 +75,6 @@ Not changed:  - src/lib/services.ts (server limits and messages): the ticket say
 - Read the diff: maxLength on three fields plus a check before saving for lines. Ran the Playwright check myself on a clean build (port 3020, 0 tasks at start): 13/13 PASS. Case 1 (DBG-1) also still passes.
 - Known risk, accepted: the numbers 20 and 500 are copied from `services.ts` into the page. If one changes and the other doesn't, the form and the server disagree again. The comment in the page points to the source. Sharing them would be a separate ticket.
 - status after review: merged, waiting for the QA agent's re-check
+
+## Closed (person) · 2026-12-09
+The QA agent re-check passed: tickets/QA-RECHECK-summary.md. Checked by a person on a clean build: debug/evidence/final-browser-checks.txt.

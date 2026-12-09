@@ -3,7 +3,7 @@ title: להפסיק להעתיק את הבקשה המקורית של המנהל 
 rule: R-14
 severity: critical
 agent_ready: yes
-status: fixed-needs-review
+status: closed (done)
 triage: approved · Ready · 2026-12-09
 
 ## What should happen
@@ -63,3 +63,6 @@ Not changed:  - The filtering of `rawDescription`, `managerNotes` and `clarifica
 reviewer: Claude for the owner · merged into task13-agile-qa-debug (9814240)
 Read the 1-line change and the test. Agreed with 'Not changed': real-model mode is a separate ticket, filed as QA-014 (Backlog). The title can still equal a short request: allowed by the clarified R-14 (restating is fine, quoting the request as such is not).
 status after review: merged, waiting for the QA agent's re-check
+
+## Closed (person) · 2026-12-09
+The QA agent re-check passed: tickets/QA-RECHECK-summary.md.

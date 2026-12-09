@@ -3,7 +3,7 @@ title: התראה חדשה לא דורסת עריכות שהמנהל עוד לא
 rule: U-08
 severity: high
 agent_ready: yes
-status: fixed-needs-review
+status: closed (done)
 triage: approved · Ready · 2026-12-09
 source: Debug Lab, case 1 (debug/case-1-edits-disappeared.md). Found in a real browser; the QA agent marked U-08 as PASS by code reading.
 
@@ -69,3 +69,6 @@ Not changed:  - `NotificationsBell`, `ManagerNav`, the polling, the toast, the t
 reviewer: Claude for the owner · merged into task13-agile-qa-debug (c705328)
 Read the page diff. Reviewer worry: with unsaved edits on task A, following the toast to task B could keep A's typing on B's form, and Save would write it into B. Wrote debug/checks/case1-toast-to-other-task.cjs to test that: PASS (Next.js remounts the page for a new id). Re-ran case1-unsaved-edits 3/3 PASS and case1-completed-open-task PASS on a fresh build.
 status after review: merged, waiting for the QA agent's re-check
+
+## Closed (person) · 2026-12-09
+The QA agent re-check passed: tickets/QA-RECHECK-summary.md. Checked by a person on a clean build: debug/evidence/final-browser-checks.txt.

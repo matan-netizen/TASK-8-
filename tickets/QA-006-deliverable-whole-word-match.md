@@ -3,7 +3,7 @@ title: לזהות תוצר רק לפי מילה שלמה, כדי שתוצר של
 rule: R-08
 severity: medium
 agent_ready: yes
-status: fixed-needs-review
+status: closed (done)
 triage: approved · Ready · 2026-12-09
 
 ## What should happen
@@ -52,3 +52,6 @@ Note:     "summaries" was never detected, even before the first fix ("summary" i
 - Correction from the agent, accepted: "summaries" was never detected even before, so detecting it is new behaviour and not a restore. I was wrong in the review, and that is recorded here.
 - Note: in JavaScript, `\b` does not see Hebrew letters as word characters, so this fix suits English only. That is exactly why the Hebrew prefixes (הדוח, למצגת) still work.
 - status after review: merged, waiting for the QA agent's re-check
+
+## Closed (person) · 2026-12-09
+The QA agent re-check passed: tickets/QA-RECHECK-summary.md. The Done when was met. The same cause in Hebrew ("דוחה" → "דוח") is **QA-016**.

@@ -23,6 +23,13 @@ You may run only: `sh qa/qa.sh ...`
 - `sh qa/qa.sh call <m1|e1|e2|anon> <METHOD> <path> [json]` is one request.
 - `sh qa/qa.sh log` shows the server log.
 Why only this: a check that can change what it checks proves nothing.
+Allowed around it, because they only read or build text: pipe its output into
+`grep`, `head`, `tail` or `cut`, and build a long input with `printf` or `seq`
+inside the same command. Nothing else: no `curl`, no `node`, no file edits.
+(Retrospective, 2026-12-09: both QA runs needed these filters, and both recorded
+it as a deviation. A rule that every honest run breaks is a bad rule, so the
+person widened it, only by read-only text tools.)
+Never send output to `/dev/null` on a request whose result you rely on. Look at it.
 You may Read and Grep any file. You may Write only inside `tickets/`.
 
 ## Six steps

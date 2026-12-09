@@ -3,7 +3,7 @@ title: לשמור מועד יעד רק כשהמנהל באמת כתב מועד (
 rule: R-06
 severity: high
 agent_ready: yes
-status: fixed-needs-review
+status: closed (done)
 triage: approved · Ready · 2026-12-09
 
 ## What should happen
@@ -62,3 +62,6 @@ Not changed:  - Deadline without "עד" ("ביום חמישי"): that is QA-012,
 reviewer: Claude for the owner · merged into task13-agile-qa-debug (see merge 'QA-004')
 Read both regexes. Accepted with one known limitation, written here on purpose: an English deadline is saved without its tail ('by Friday at 5pm' -> 'by Friday'). That deviates slightly from 'exactly as written' (R-06), but an invented deadline is worse than a short one. Hebrew deadlines are unchanged. Not a new ticket unless the owner asks.
 status after review: merged, waiting for the QA agent's re-check
+
+## Closed (person) · 2026-12-09
+The QA agent re-check passed: tickets/QA-RECHECK-summary.md.

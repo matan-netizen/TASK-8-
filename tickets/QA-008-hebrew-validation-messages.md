@@ -3,7 +3,7 @@ title: להחליף את הודעות השגיאה באנגלית ("Too big: exp
 rule: U-02
 severity: medium
 agent_ready: yes
-status: fixed-needs-review
+status: closed (done)
 triage: approved · Ready · 2026-12-09
 
 ## What should happen
@@ -62,3 +62,6 @@ Not changed:  - Existing Hebrew messages kept word for word (the ticket says so)
 - Read the diff: only messages changed, and every limit is the same as before. The test covers 25 inputs through all four services and failed first (24 of 25).
 - Agreed: the three other schemas (notifications/read, session login, knowledge search) are outside this ticket. They are recorded as a finding, not fixed here.
 - status after review: merged, waiting for the QA agent's re-check
+
+## Closed (person) · 2026-12-09
+The QA agent re-check passed: tickets/QA-RECHECK-summary.md. The two routes outside the tasks are **QA-017**.

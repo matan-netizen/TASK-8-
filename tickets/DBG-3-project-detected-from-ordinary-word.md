@@ -3,7 +3,7 @@ title: זיהוי אוטומטי של פרויקט רק כשהבקשה מזכי�
 rule: R-06 / R-14 spirit ("the AI does not invent"), F-2.3 in agile/backlog.md
 severity: high
 agent_ready: yes
-status: fixed-needs-review
+status: closed (done)
 triage: approved · Ready · 2026-12-09
 source: Debug Lab, case 3 (debug/case-3-wrong-client.md)
 
@@ -48,3 +48,6 @@ Not changed:  N8 ("לבנות אתר חדש ללקוח" still picks "אתר חד
 reviewer: Claude for the owner · merged into task13-agile-qa-debug (see merge 'DBG-3')
 Read the 10 lines. Same rule as candidate B in debug/checks/case3-compare-fixes.mts. Eval 15/16 confirmed on the merged branch. N8 stays failing until the owner answers questions-for-owner #12.
 status after review: merged, waiting for the QA agent's re-check
+
+## Closed (person) · 2026-12-09
+The QA agent re-check passed: tickets/QA-RECHECK-summary.md. Checked by a person on a clean build: debug/evidence/final-browser-checks.txt.

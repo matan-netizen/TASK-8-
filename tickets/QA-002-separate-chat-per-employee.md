@@ -3,7 +3,7 @@ title: להפריד את שיחת הצ'אט לפי עובד, כך שעובד ח�
 rule: R-15
 severity: critical
 agent_ready: yes
-status: fixed-needs-review
+status: closed (done)
 triage: approved · Ready · 2026-12-09 · decision: the old chat is kept, hidden from the new employee, visible again if the task returns (questions-for-owner #7)
 
 ## What should happen
@@ -62,3 +62,6 @@ Not changed:  The manager/employee separation and the previous employee's 404 (f
 reviewer: Claude for the owner · merged into task13-agile-qa-debug (10ce179)
 Read types.ts and services.ts. Checked the subtle part: conversationOf walks messages in stored order (append-only, chronological), so an old reply is matched to the question just before it. No data is rewritten. The second leak the agent found (the AI history of the new employee) is the more important half of the fix. This is exactly the 'tempting wrong fix' of debug case 2 avoided.
 status after review: merged, waiting for the QA agent's re-check
+
+## Closed (person) · 2026-12-09
+The QA agent re-check passed: tickets/QA-RECHECK-summary.md.

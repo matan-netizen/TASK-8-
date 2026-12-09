@@ -3,7 +3,7 @@ title: "לא ממש דחוף" לא יסומן כעדיפות גבוהה
 rule: R-07
 severity: medium
 agent_ready: yes
-status: fixed-needs-review
+status: closed (done)
 triage: approved · Ready · 2026-12-09 · owner answered: "לא ממש דחוף" = low (questions-for-owner #1)
 
 ~~שאלה לבעלים (שורה אחת):~~ נענתה: האם "לא ממש דחוף" (ושלילות דומות כמו "לא כל כך דחוף") הוא `low` או `null`?
@@ -50,3 +50,6 @@ Not changed:  - The title still keeps a ", לא ממש" fragment ("להכין ד
 - I agree with the agent's "Not changed" section. "לא כזה דחוף" is outside R-07 as written. It is a question for the owner (should every negation count as low?), not a reason to widen the fix on my own.
 - The leftover title fragment ", לא ממש" is real but has no rule. Left in the backlog as an observation.
 - status after review: merged, waiting for the QA agent's re-check
+
+## Closed (person) · 2026-12-09
+The QA agent re-check passed: tickets/QA-RECHECK-summary.md. The Done when was met, but the variations found more wordings of the same rule. That is **QA-015**. My review was wrong: I called "לא כזה דחוף" out of scope, but R-07 says "כל שלילה". The rule decides, not the reviewer.
